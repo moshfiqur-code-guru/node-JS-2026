@@ -1,8 +1,8 @@
 const age = 20;
-function printMyage(){
-    console.log(age)
+function printMyage() {
+    console.log(age);
 }
-module.exports = {
-    age,
-    printMyage
-};
+
+const unused = 50;
+
+export default { printMyage, age };
