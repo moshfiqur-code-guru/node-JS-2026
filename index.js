@@ -55,13 +55,36 @@ import person from "./person.js";
 
 import express from "express";
 import cors from 'cors'
+import {IsAuthenticated} from "./middleware/AuthMiddleware.js";
+import logger from "./utils/logger.js"
+import dotenv from "dotenv";
+dotenv.config()
 const app = express();
 
-const PORT = 9090;
+const PORT = process.env.PORT;
 
 //http://localhost:9090/users
 app.use(cors('*'));
-app.get("/users", (req, res)=>{
+
+const UsersMiddleware = (req, res, next) => {
+    console.log("Users fetching");
+    next();
+}
+const UserMiddleware = (req, res, next) => {
+    logger.debug("User fetching");
+    next();
+}
+//authentication
+//request validation
+//request logging
+//error handling
+
+//app.use(myMiddleware)
+app.set('etag', false);
+app.get("/health",(req, res)=>{
+    res.status(200).json({message: "Properly working"})
+})
+app.get("/users",IsAuthenticated,(req, res)=>{
     res.json({
         success: true,
         message: "user fetched successfully",
@@ -71,5 +94,15 @@ app.get("/users", (req, res)=>{
         ]
     })
 });
+app.get("/user",IsAuthenticated,(req, res)=>{
+    res.status(200).json({
+        success: true,
+        message: "user fetched successfully",
+        users: [
+            {id: 1, name: 'Rubel'},
+            {id: 2, name: 'Mosfiq'}
+        ]
+    })
+});
 
-app.listen(PORT, ()=>console.log("My test server is starting and listening on port: http://localhost:", PORT))
+app.listen(PORT, ()=>logger.info("My test server is starting and listening on port: http://localhost:" + PORT))
