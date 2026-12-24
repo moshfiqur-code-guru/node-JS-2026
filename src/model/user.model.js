@@ -34,8 +34,10 @@ const userSchema = new mongoose.Schema({
         type: String,
         enum: ["Active", "Inactive"],
         default: "Active"
-    }
-});
+    },
+
+
+}, { timestamps: true });
 
 const User = mongoose.model("Users", userSchema);
 
