@@ -10,7 +10,21 @@ export const getUserStats = async () => {
 }
 export const createUser = async (userData) => User.create(userData);
 
-export const getUsers = async () => await User.find()
+export const getUsers = async ({ page, limit, search }) => {
+    const skip = (page - 1) * limit;
+    const [users, total] = await Promise.all([User.find().skip(skip).limit(limit), User.countDocuments()]);
+    return {
+        users,
+        pagination: {
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit)
+        }
+    }
+}
+export const getById = async (id) => await User.findById(id)
+
 export const deleteAllUser = async () => await User.deleteMany();
 
 export const deleteUserById = async (id) => await User.findByIdAndDelete(id)

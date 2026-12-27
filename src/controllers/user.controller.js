@@ -1,4 +1,4 @@
-import { getUserStats, createUser, getUsers, deleteAllUser, deleteUserById } from "../services/user.service.js";
+import { getUserStats, createUser, getUsers, deleteAllUser, deleteUserById, getById } from "../services/user.service.js";
 export const stats = async (req, res, next) => {
     try {
         const statistics = await getUserStats();
@@ -22,12 +22,34 @@ export const addUser = async (req, res, next) => {
     }
 }
 
-export const listUsers = async (req, res, next) => {
+export const getUserById = async (req, res, next) => {
     try {
-        const users = await getUsers();
+        const user = await getById(req.params.id);
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            })
+        }
         res.status(200).json({
             success: true,
-            data: users
+            data: user
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
+export const listUsers = async (req, res, next) => {
+    try {
+        const page = Number(req.query.page);
+        const limit = Number(req.query.limit);
+        const search = req.query.search;
+        const { users, pagination } = await getUsers({ page, limit, search });
+        res.status(200).json({
+            success: true,
+            data: users,
+            pagination
         })
     } catch (error) {
         next(error)

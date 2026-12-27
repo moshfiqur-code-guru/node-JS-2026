@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { addUser, stats, listUsers, deleteAll, deleteById } from "../controllers/user.controller.js";
+import { addUser, stats, listUsers, deleteAll, deleteById, getUserById } from "../controllers/user.controller.js";
 
 const router = Router();
 
@@ -9,6 +9,8 @@ router.route("/")
     .post(addUser)
     .delete(deleteAll);
 
-router.route("/:id").delete(deleteById)
+router.route("/:id")
+    .get(getUserById)
+    .delete(deleteById)
 
 export default router; 
