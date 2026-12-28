@@ -10,9 +10,18 @@ export const getUserStats = async () => {
 }
 export const createUser = async (userData) => User.create(userData);
 
-export const getUsers = async ({ page, limit, search }) => {
+export const getUsers = async ({ page, limit, search, direction, column }) => {
     const skip = (page - 1) * limit;
-    const [users, total] = await Promise.all([User.find().skip(skip).limit(limit), User.countDocuments()]);
+    const filter = {}
+    if (search) {
+        filter.$or = [
+            { firstname: { $regex: search, $options: 'i' } },
+            { lastname: { $regex: search, $options: 'i' } },
+            { email: { $regex: search, $options: 'i' } },
+        ]
+    }
+
+    const [users, total] = await Promise.all([User.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit), User.countDocuments()]);
     return {
         users,
         pagination: {
@@ -23,6 +32,9 @@ export const getUsers = async ({ page, limit, search }) => {
         }
     }
 }
+
+export const updateUserById = async (id, data) => await User.findByIdAndUpdate(id, data);
+
 export const getById = async (id) => await User.findById(id)
 
 export const deleteAllUser = async () => await User.deleteMany();

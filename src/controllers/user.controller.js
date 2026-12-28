@@ -1,4 +1,4 @@
-import { getUserStats, createUser, getUsers, deleteAllUser, deleteUserById, getById } from "../services/user.service.js";
+import { getUserStats, createUser, getUsers, deleteAllUser, deleteUserById, getById, updateUserById } from "../services/user.service.js";
 export const stats = async (req, res, next) => {
     try {
         const statistics = await getUserStats();
@@ -15,6 +15,21 @@ export const addUser = async (req, res, next) => {
         res.status(201).json({
             succes: true,
             message: "User created successfully",
+            data: user
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
+export const updateUser = async (req, res, next) => {
+    try {
+        const data = req.body;
+        const id = req.params.id;
+        const user = await updateUserById(id, data);
+        res.status(200).json({
+            success: true,
+            message: "User updated successfully",
             data: user
         })
     } catch (error) {
